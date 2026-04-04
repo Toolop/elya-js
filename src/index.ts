@@ -1,13 +1,15 @@
 import { Elysia } from 'elysia';
 import { userRoute } from './routes/user-route';
 
-const app = new Elysia();
+export const app = new Elysia();
 
 // Register routes
 userRoute(app);
 
-app
-  .get('/', () => 'Hello Elysia!')
-  .listen(3000);
+app.get('/', () => 'Hello Elysia!');
 
-console.log(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
+// Start listening only if not in testing environment
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(3000);
+  console.log(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
+}
