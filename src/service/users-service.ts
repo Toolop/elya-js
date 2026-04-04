@@ -119,4 +119,60 @@ export class UsersService {
       };
     }
   }
+
+  static async getCurrentUser(token: string) {
+    try {
+      // 1. Find session by token
+      const sessionRes = await db
+        .select()
+        .from(sessions)
+        .where(eq(sessions.token, token))
+        .limit(1);
+
+      const session = sessionRes[0];
+
+      if (!session) {
+        return {
+          success: false,
+          message: 'Gagal mendapatkan data user',
+          status: 'Unauthorized'
+        };
+      }
+
+      // 2. Find user by email from session
+      const userRes = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, session.email))
+        .limit(1);
+
+      const user = userRes[0];
+
+      if (!user) {
+        return {
+          success: false,
+          message: 'Gagal mendapatkan data user',
+          status: 'Unauthorized'
+        };
+      }
+
+      // 3. Return user data (excluding password)
+      return {
+        success: true,
+        message: 'Berhasil mendapatkan data user',
+        data: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          created_at: user.createdAt,
+        }
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Terjadi kesalahan pada server',
+        error: error
+      };
+    }
+  }
 }
