@@ -1,13 +1,13 @@
-# Perancangan Fitur Registrasi User
+# Perancangan Fitur Login User
 
-Dokumen ini berisi panduan untuk mengimplementasikan fitur registrasi user baru pada aplikasi berbasis ElysiaJS, Drizzle ORM, dan MySQL. Dokumentasi ini disusun agar mudah diikuti oleh junior programmer atau model AI lainnya.
+Dokumen ini berisi panduan untuk mengimplementasikan fitur login user pada aplikasi berbasis ElysiaJS, Drizzle ORM, dan MySQL. Dokumentasi ini disusun agar mudah diikuti oleh junior programmer atau model AI lainnya.
 
 ## 1. Skema Database
 
-Buatlah tabel `users` dengan konfigurasi sebagai berikut:
+Buatlah tabel `sessions` dengan konfigurasi sebagai berikut:
 - **id**: Integer, Auto Increment, Primary Key.
-- **name**: Varchar(255), Not Null.
-- **email**: Varchar(255), Not Null, Unique.
+- **token**: Varchar(255), Not Null (Berisi UUID sebagai token identitas login).
+- **email**: Varchar(255), Not Null.
 - **password**: Varchar(255), Not Null (Harus dalam bentuk hash menggunakan **bcrypt**).
 - **created_at**: Timestamp, Default `current_timestamp`.
 
@@ -21,35 +21,31 @@ Pastikan kode diletakkan di dalam folder `src` dengan struktur berikut:
 
 ## 3. Spesifikasi API Endpoint
 
-### Endpoint: `POST /api/users`
+### Endpoint: `POST /api/login`
 
 #### Request Body
 ```json
 {
-    "name": "Rafi",
     "email": "Rafi@localhost",
     "password": "rahasia"
 }
 ```
 
-#### Response (Success) - HTTP 201 Created
+#### Response (Success) - HTTP 200 OK
 ```json
 {
-    "message": "Berhasil Registrasi User",
+    "message": "Berhasil Login User",
     "status": "sukses",
     "data": {
-        "id": 1,
-        "name": "Rafi",
-        "email": "Rafi@localhost",
-        "created_at": "2022-01-01 00:00:00"
+        "token": "UUID_TOKEN_DISINI"
     }
 }
 ```
 
-#### Response (Failed) - HTTP 400 Bad Request / 409 Conflict
+#### Response (Failed) - HTTP 401 Unauthorized
 ```json
 {
-    "message": "Gagal Registrasi User email sudah terdaftar",
+    "message": "Gagal Login User email atau password salah",
     "status": "gagal",
     "data": null
 }
@@ -59,16 +55,17 @@ Pastikan kode diletakkan di dalam folder `src` dengan struktur berikut:
 
 Berikut adalah langkah-langkah yang harus dilakukan:
 
-1.  **Definisikan Model/Schema**: Update file `src/db/schema.ts` untuk menyertakan tabel `users` sesuai spesifikasi di atas.
-2.  **Generate & Run Migration**: Jalankan perintah `drizzle-kit generate:mysql` dan `drizzle-kit push:mysql` (atau gunakan migrasi SQL) agar tabel tercipta di database.
-3.  **Buat Service**: Di `src/service/users-service.ts`, buat fungsi untuk menyimpan user baru:
-    - Cek apakah email sudah terdaftar.
-    - Hash password menggunakan library `bcrypt`.
-    - Simpan data user ke database menggunakan Drizzle.
-    - Kembalikan data user yang baru dibuat (tanpa password!).
-4.  **Buat Route**: Di `src/routes/user-route.ts`, definisikan endpoint `POST /api/users`:
-    - Validasi request body.
-    - Panggil fungsi di `users-service.ts`.
-    - Tangani error (misal email duplikat) dan kirimkan response yang sesuai format.
-5.  **Registrasikan Route**: Di file utama aplikasi (`src/index.ts`), impor `user-route` dan gunakan (mount) di dalam instance Elysia agar bisa diakses melalui `/api/users`.
-6.  **Uji Coba**: Lakukan testing menggunakan Postman, Insomnia, atau `curl` untuk memastikan user berhasil terdaftar dan password tersimpan dalam bentuk hash.
+1.  **Definisikan Model/Schema**: Update file `src/db/schema.ts` untuk menyertakan tabel `sessions` sesuai spesifikasi di atas.
+2.  **Generate & Run Migration**: Jalankan perintah `drizzle-kit generate:mysql` dan `drizzle-kit push:mysql` agar tabel baru tercipta di database.
+3.  **Buat Service**: Di `src/service/users-service.ts`, tambahkan fungsi untuk proses login:
+    *   Cari data user berdasarkan `email`.
+    *   Verifikasi password menggunakan `bcrypt.compare`.
+    *   Jika valid, buat token baru menggunakan `crypto.randomUUID()`.
+    *   Simpan (insert) data session baru ke dalam tabel `sessions`.
+    *   Kembalikan token tersebut.
+4.  **Buat Route**: Di `src/routes/user-route.ts`, tambahkan endpoint `POST /api/login`:
+    *   Validasi input (email & password).
+    *   Panggil fungsi login dari service.
+    *   Jika berhasil, kirim response sukses dengan token.
+    *   Jika gagal (user tidak ditemukan atau password salah), kirim response gagal.
+5.  **Uji Coba**: Gunakan `curl` atau tools API testing lainnya untuk mencoba login dengan data yang benar dan salah.
