@@ -1,5 +1,5 @@
 import { db } from '../db';
-import { users } from '../db/schema';
+import { users, sessions } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 
@@ -24,7 +24,7 @@ export class UsersService {
       const hashedPassword = await bcrypt.hash(userData.password, 10);
 
       // 3. Insert user
-      const result = await db.insert(users).values({
+      await db.insert(users).values({
         name: userData.name,
         email: userData.email,
         password: hashedPassword,
@@ -55,6 +55,60 @@ export class UsersService {
           name: newUser.name,
           email: newUser.email,
           created_at: newUser.createdAt,
+        }
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Terjadi kesalahan pada server',
+        error: error
+      };
+    }
+  }
+
+  static async loginUser(credentials: any) {
+    try {
+      // 1. Find user by email
+      const userRes = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, credentials.email))
+        .limit(1);
+
+      const user = userRes[0];
+
+      if (!user) {
+        return {
+          success: false,
+          message: 'Gagal Login User email atau password salah'
+        };
+      }
+
+      // 2. Verify password
+      const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
+
+      if (!isPasswordValid) {
+        return {
+          success: false,
+          message: 'Gagal Login User email atau password salah'
+        };
+      }
+
+      // 3. Create session token (UUID)
+      const token = crypto.randomUUID();
+
+      // 4. Store session (with hashed password as per instructions)
+      await db.insert(sessions).values({
+        token: token,
+        email: user.email,
+        password: user.password, // already hashed
+      });
+
+      return {
+        success: true,
+        message: 'Berhasil Login User',
+        data: {
+          token: token
         }
       };
     } catch (error) {
