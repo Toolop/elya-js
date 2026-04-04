@@ -30,11 +30,6 @@ export class UsersService {
         password: hashedPassword,
       });
 
-      // Get the inserted user's ID
-      // Some database adapters return the ID in different formats. 
-      // For mysql2, it might be in an array with one element if we use .returning() but mysql2 doesn't support .returning().
-      // Instead, we might need a separate query if the driver doesn't return the ID.
-
       const newUserRes = await db
         .select()
         .from(users)
@@ -58,10 +53,10 @@ export class UsersService {
         }
       };
     } catch (error) {
+      console.error('Error during registration:', error);
       return {
         success: false,
-        message: 'Terjadi kesalahan pada server',
-        error: error
+        message: 'Terjadi kesalahan pada server'
       };
     }
   }
@@ -97,11 +92,10 @@ export class UsersService {
       // 3. Create session token (UUID)
       const token = crypto.randomUUID();
 
-      // 4. Store session (with hashed password as per instructions)
+      // 4. Store session with userId
       await db.insert(sessions).values({
         token: token,
-        email: user.email,
-        password: user.password, // already hashed
+        userId: user.id,
       });
 
       return {
@@ -112,10 +106,10 @@ export class UsersService {
         }
       };
     } catch (error) {
+      console.error('Error during login:', error);
       return {
         success: false,
-        message: 'Terjadi kesalahan pada server',
-        error: error
+        message: 'Terjadi kesalahan pada server'
       };
     }
   }
@@ -139,11 +133,11 @@ export class UsersService {
         };
       }
 
-      // 2. Find user by email from session
+      // 2. Find user by ID from session
       const userRes = await db
         .select()
         .from(users)
-        .where(eq(users.email, session.email))
+        .where(eq(users.id, session.userId))
         .limit(1);
 
       const user = userRes[0];
@@ -168,10 +162,47 @@ export class UsersService {
         }
       };
     } catch (error) {
+      console.error('Error in getCurrentUser:', error);
       return {
         success: false,
-        message: 'Terjadi kesalahan pada server',
-        error: error
+        message: 'Terjadi kesalahan pada server'
+      };
+    }
+  }
+
+  static async logoutUser(token: string) {
+    try {
+      if (!token) {
+        return {
+          success: false,
+          message: 'Gagal logout user',
+          status: 'Unauthorized'
+        };
+      }
+
+      // Delete session by token
+      const result = await db
+        .delete(sessions)
+        .where(eq(sessions.token, token));
+
+      // mysql2 result[0] is the ResultSetHeader containing affectedRows
+      if (result[0] && (result[0] as any).affectedRows === 0) {
+        return {
+          success: false,
+          message: 'Gagal logout user',
+          status: 'Unauthorized'
+        };
+      }
+      
+      return {
+        success: true,
+        message: 'Berhasil logout user'
+      };
+    } catch (error) {
+      console.error('Error in logoutUser:', error);
+      return {
+        success: false,
+        message: 'Terjadi kesalahan pada server'
       };
     }
   }

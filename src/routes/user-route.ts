@@ -52,19 +52,15 @@ export const userRoute = (app: Elysia) =>
         password: t.String(),
       })
     })
-    .get('/api/users/current', async ({ headers, set }) => {
+    .derive(({ headers }) => {
       const authHeader = headers['authorization'];
-      
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        set.status = 401;
-        return {
-          message: 'Gagal mendapatkan data user',
-          status: 'Unauthorized',
-          data: null
-        };
+      let token = null;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.split(' ')[1];
       }
-
-      const token = authHeader.split(' ')[1];
+      return { token };
+    })
+    .get('/api/users/current', async ({ token, set }) => {
       if (!token) {
         set.status = 401;
         return {
@@ -73,6 +69,7 @@ export const userRoute = (app: Elysia) =>
           data: null
         };
       }
+
       const result = await UsersService.getCurrentUser(token);
 
       if (result.success) {
@@ -81,6 +78,34 @@ export const userRoute = (app: Elysia) =>
           message: result.message,
           status: 'sukses',
           data: result.data,
+        };
+      } else {
+        set.status = 401;
+        return {
+          message: result.message,
+          status: result.status || 'Unauthorized',
+          data: null,
+        };
+      }
+    })
+    .delete('/api/users/logout', async ({ token, set }) => {
+      if (!token) {
+        set.status = 401;
+        return {
+          message: 'Gagal logout user',
+          status: 'Unauthorized',
+          data: null
+        };
+      }
+
+      const result = await UsersService.logoutUser(token);
+
+      if (result.success) {
+        set.status = 200;
+        return {
+          message: result.message,
+          status: 'Ok',
+          data: null,
         };
       } else {
         set.status = 401;

@@ -1,4 +1,4 @@
-import { mysqlTable, serial, varchar, timestamp } from 'drizzle-orm/mysql-core';
+import { mysqlTable, serial, varchar, timestamp, int } from 'drizzle-orm/mysql-core';
 
 export const users = mysqlTable('users', {
   id: serial('id').primaryKey(),
@@ -11,7 +11,6 @@ export const users = mysqlTable('users', {
 export const sessions = mysqlTable('sessions', {
   id: serial('id').primaryKey(),
   token: varchar('token', { length: 255 }).notNull(),
-  email: varchar('email', { length: 255 }).notNull(),
-  password: varchar('password', { length: 255 }).notNull(),
+  userId: int('user_id').notNull(),
   createdAt: timestamp('created_at').defaultNow(),
 });
