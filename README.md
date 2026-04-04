@@ -63,7 +63,14 @@ Menyimpan token hidup (sesi) yang digunakan untuk otorisasi endpoint tertutup.
 
 ---
 
-## 📡 API Documentation
+## 📖 API Documentation & Swagger UI
+
+Proyek ini dilengkapi dengan **Swagger UI** untuk memudahkan pengujian API secara interaktif.
+
+- **Interactive UI:** `http://localhost:3000/swagger`
+- **Spec JSON:** `http://localhost:3000/swagger/json`
+
+Anda dapat mencoba seluruh endpoint (Register, Login, Get Profile, Logout) langsung dari browser menggunakan antarmuka Swagger.
 
 ### 1. Register User
 - **Endpoint:** `POST /api/users`
@@ -116,6 +123,7 @@ Menyimpan token hidup (sesi) yang digunakan untuk otorisasi endpoint tertutup.
    docker compose up -d --build
    ```
 4. *Server API berjalan di `http://localhost:3000`*.
+5. *Dokumentasi Swagger dapat diakses di `http://localhost:3000/swagger`*.
 
 ---
 
