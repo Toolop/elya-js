@@ -1,0 +1,100 @@
+bun test v1.3.11 (af24e281)
+
+tests\user.test.ts:
+26 |           })
+27 |         })
+28 |       );
+29 | 
+30 |       const body = await response.json();
+31 |       expect(response.status).toBe(201);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 201
+Received: 422
+
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:31:31)
+(fail) User API Tests > POST /api/users (Registration) > Skenario 1: Sukses registrasi dengan data valid [31.00ms]
+61 |           })
+62 |         })
+63 |       );
+64 | 
+65 |       const body = await response.json();
+66 |       expect(response.status).toBe(400);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 400
+Received: 422
+
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:66:31)
+(fail) User API Tests > POST /api/users (Registration) > Skenario 2: Gagal registrasi dengan email yang sudah terdaftar
+(pass) User API Tests > POST /api/users (Registration) > Skenario 3: Gagal registrasi dengan nama > 255 karakter
+112 |           })
+113 |         })
+114 |       );
+115 | 
+116 |       const body = await response.json();
+117 |       expect(response.status).toBe(200);
+                                    ^
+error: expect(received).toBe(expected)
+
+Expected: 200
+Received: 422
+
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:117:31)
+(fail) User API Tests > POST /api/login (Login) > Skenario 1: Sukses login dengan data valid
+(pass) User API Tests > POST /api/login (Login) > Skenario 2: Gagal login dengan email tidak terdaftar [16.00ms]
+160 |           })
+161 |         })
+162 |       );
+163 | 
+164 |       const body = await response.json();
+165 |       expect(response.status).toBe(401);
+                                    ^
+error: expect(received).toBe(expected)
+
+Expected: 401
+Received: 422
+
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:165:31)
+(fail) User API Tests > POST /api/login (Login) > Skenario 3: Gagal login dengan password salah
+190 |             email: 'Rafi@localhost',
+191 |             password: 'rahasia'
+192 |           })
+193 |         })
+194 |       );
+195 |       const { data: { token } } = await loginRes.json();
+                                                       ^
+TypeError: Cannot destructure property 'token' from null or undefined value
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:195:50)
+(fail) User API Tests > GET /api/users/current (Profile) > Skenario 1: Sukses ambil profil dengan token valid
+(pass) User API Tests > GET /api/users/current (Profile) > Skenario 2: Gagal ambil profil tanpa token [16.00ms]
+(pass) User API Tests > GET /api/users/current (Profile) > Skenario 3: Gagal ambil profil dengan format header salah
+(pass) User API Tests > GET /api/users/current (Profile) > Skenario 4: Gagal ambil profil dengan token invalid
+271 |             email: 'Rafi@localhost',
+272 |             password: 'rahasia'
+273 |           })
+274 |         })
+275 |       );
+276 |       const { data: { token } } = await loginRes.json();
+                                                       ^
+TypeError: Cannot destructure property 'token' from null or undefined value
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:276:50)
+(fail) User API Tests > DELETE /api/users/logout (Logout) > Skenario 1: Sukses logout dengan token valid
+315 |             email: 'Rafi@localhost',
+316 |             password: 'rahasia'
+317 |           })
+318 |         })
+319 |       );
+320 |       const { data: { token } } = await loginRes.json();
+                                                       ^
+TypeError: Cannot destructure property 'token' from null or undefined value
+      at <anonymous> (C:\Users\toolo\OneDrive\Documents\project\vibe-coding\tests\user.test.ts:320:50)
+(fail) User API Tests > DELETE /api/users/logout (Logout) > Skenario 2: Gagal logout dengan token yang sudah dihapus sebelumnya
+(pass) User API Tests > DELETE /api/users/logout (Logout) > Skenario 3: Gagal logout tanpa mengirimkan token [15.00ms]
+
+ 6 pass
+ 7 fail
+ 12 expect() calls
+Ran 13 tests across 1 file. [431.00ms]
