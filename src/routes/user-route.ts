@@ -23,9 +23,9 @@ export const userRoute = (app: Elysia) =>
       }
     }, {
       body: t.Object({
-        name: t.String(),
-        email: t.String({ format: 'email' }),
-        password: t.String(),
+        name: t.String({ maxLength: 255 }),
+        email: t.String({ format: 'email', maxLength: 255 }),
+        password: t.String({ maxLength: 255 }),
       })
     })
     .post('/api/login', async ({ body, set }) => {
