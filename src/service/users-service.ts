@@ -191,8 +191,14 @@ export class UsersService {
         .delete(sessions)
         .where(eq(sessions.token, token));
 
-      // For mysql2, result might not contain affected rows in a direct way through drizzle sometimes,
-      // but if it doesn't throw, we assume success or simply that the token is now gone.
+      // mysql2 result[0] is the ResultSetHeader containing affectedRows
+      if (result[0] && (result[0] as any).affectedRows === 0) {
+        return {
+          success: false,
+          message: 'Gagal logout user',
+          status: 'Unauthorized'
+        };
+      }
       
       return {
         success: true,
