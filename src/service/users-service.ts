@@ -175,4 +175,35 @@ export class UsersService {
       };
     }
   }
+
+  static async logoutUser(token: string) {
+    try {
+      if (!token) {
+        return {
+          success: false,
+          message: 'Gagal logout user',
+          status: 'Unauthorized'
+        };
+      }
+
+      // Delete session by token
+      const result = await db
+        .delete(sessions)
+        .where(eq(sessions.token, token));
+
+      // For mysql2, result might not contain affected rows in a direct way through drizzle sometimes,
+      // but if it doesn't throw, we assume success or simply that the token is now gone.
+      
+      return {
+        success: true,
+        message: 'Berhasil logout user'
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: 'Terjadi kesalahan pada server',
+        error: error
+      };
+    }
+  }
 }
