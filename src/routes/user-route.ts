@@ -27,6 +27,23 @@ export const userRoute = (app: Elysia) =>
         email: t.String({ format: 'email', maxLength: 255 }),
         password: t.String({ maxLength: 255 }),
       }),
+      response: {
+        201: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Object({
+            id: t.Number(),
+            name: t.String(),
+            email: t.String(),
+            created_at: t.Any()
+          })
+        }),
+        400: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Null()
+        })
+      },
       detail: {
         tags: ['Authentication'],
         summary: 'Register a new user',
@@ -56,6 +73,20 @@ export const userRoute = (app: Elysia) =>
         email: t.String({ format: 'email' }),
         password: t.String(),
       }),
+      response: {
+        200: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Object({
+            token: t.String()
+          })
+        }),
+        401: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Null()
+        })
+      },
       detail: {
         tags: ['Authentication'],
         summary: 'Login user',
@@ -98,6 +129,23 @@ export const userRoute = (app: Elysia) =>
         };
       }
     }, {
+      response: {
+        200: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Object({
+            id: t.Number(),
+            name: t.String(),
+            email: t.String(),
+            created_at: t.Any()
+          })
+        }),
+        401: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Null()
+        })
+      },
       detail: {
         tags: ['Authentication'],
         summary: 'Get current user profile',
@@ -132,6 +180,18 @@ export const userRoute = (app: Elysia) =>
         };
       }
     }, {
+      response: {
+        200: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Null()
+        }),
+        401: t.Object({
+          message: t.String(),
+          status: t.String(),
+          data: t.Null()
+        })
+      },
       detail: {
         tags: ['Authentication'],
         summary: 'Logout user',
