@@ -26,7 +26,12 @@ export const userRoute = (app: Elysia) =>
         name: t.String({ maxLength: 255 }),
         email: t.String({ format: 'email', maxLength: 255 }),
         password: t.String({ maxLength: 255 }),
-      })
+      }),
+      detail: {
+        tags: ['Authentication'],
+        summary: 'Register a new user',
+        description: 'Create a new user account with name, email, and password.'
+      }
     })
     .post('/api/login', async ({ body, set }) => {
       const result = await UsersService.loginUser(body);
@@ -50,7 +55,12 @@ export const userRoute = (app: Elysia) =>
       body: t.Object({
         email: t.String({ format: 'email' }),
         password: t.String(),
-      })
+      }),
+      detail: {
+        tags: ['Authentication'],
+        summary: 'Login user',
+        description: 'Authenticate user and receive a session token.'
+      }
     })
     .derive(({ headers }) => {
       const authHeader = headers['authorization'];
@@ -87,6 +97,12 @@ export const userRoute = (app: Elysia) =>
           data: null,
         };
       }
+    }, {
+      detail: {
+        tags: ['Authentication'],
+        summary: 'Get current user profile',
+        description: 'Retrieve the profile of the currently authenticated user using a Bearer token.'
+      }
     })
     .delete('/api/users/logout', async ({ token, set }) => {
       if (!token) {
@@ -114,5 +130,11 @@ export const userRoute = (app: Elysia) =>
           status: result.status || 'Unauthorized',
           data: null,
         };
+      }
+    }, {
+      detail: {
+        tags: ['Authentication'],
+        summary: 'Logout user',
+        description: 'Invalidate the current session token.'
       }
     });

@@ -4,6 +4,13 @@ import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 
 export class UsersService {
+  /**
+   * Mendaftarkan pengguna baru ke dalam sistem.
+   * Melakukan pengecekan duplikasi email, hashing password, dan menyimpan data ke database.
+   *
+   * @param userData Data pengguna yang berisi name, email, dan password.
+   * @returns Objek response sukses beserta data diri pengguna (tanpa password) atau pesan error.
+   */
   static async registerUser(userData: any) {
     try {
       // 1. Check if email already exists
@@ -61,6 +68,13 @@ export class UsersService {
     }
   }
 
+  /**
+   * Melakukan proses autentikasi login pengguna.
+   * Memvalidasi email, mencocokkan hash password, dan menerbitkan sesi (UUID token) baru.
+   *
+   * @param credentials Data kredensial berupa email dan password.
+   * @returns Objek response sukses beserta token akses atau pesan error (Unauthorized).
+   */
   static async loginUser(credentials: any) {
     try {
       // 1. Find user by email
@@ -114,6 +128,13 @@ export class UsersService {
     }
   }
 
+  /**
+   * Mengambil informasi (profil) pengguna yang sedang aktif berdasarkan token sesi.
+   * Mencari kecocokan token di tabel sessions lalu mereferensikannya ke tabel users.
+   *
+   * @param token Token autentikasi UUID (biasanya dari header Bearer).
+   * @returns Objek response sukses berisi email, nama, dll, atau pesan error (Unauthorized).
+   */
   static async getCurrentUser(token: string) {
     try {
       // 1. Find session by token
@@ -170,6 +191,13 @@ export class UsersService {
     }
   }
 
+  /**
+   * Menghapus (mencabut) sesi aktif milik pengguna sehingga token tidak bisa digunakan lagi.
+   * Bersifat idempotent; akan merespon error jika token sudah dieksekusi sebelumnya/tidak ada.
+   *
+   * @param token Token autentikasi UUID yang ingin dimatikan (dihapus).
+   * @returns Objek response sukses atau pesan error jika gagal.
+   */
   static async logoutUser(token: string) {
     try {
       if (!token) {
